@@ -87,10 +87,18 @@ $$\theta_0^{\text{final}} = \mu_y + \sigma_y \cdot \theta_0^{\text{standardized}
 
 ## Usage
 
+This project uses [uv](https://docs.astral.sh/uv/). Install the dependencies with:
+
+```bash
+uv sync
+```
+
+Run the commands below from the repository root.
+
 ### Training the Model
 
 ```bash
-python -m trainning
+PYTHONPATH=src uv run python -m trainning
 ```
 
 This will:
@@ -101,13 +109,13 @@ This will:
 ### Making Predictions
 
 ```bash
-python -m prediction
+PYTHONPATH=src uv run python -m prediction
 ```
 
 ### Visualizing the Model
 
 ```bash
-python -m graph
+PYTHONPATH=src uv run python -m graph
 ```
 
 ## Project Structure
@@ -122,6 +130,7 @@ python -m graph
 ├── data/               # Training datasets
 ├── theta.json          # Saved model parameters
 ├── pyproject.toml      # Project configuration
+├── uv.lock             # Locked dependency versions
 └── README.md           # This file
 ```
 

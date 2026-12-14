@@ -1,5 +1,4 @@
 [project]
-package-mode = false
 name = "ft-linear-regression-v2"
 version = "0.1.0"
 description = "basic linear regression programme"
@@ -9,11 +8,10 @@ authors = [
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "numpy (>=2.4.2,<3.0.0)",
-    "pandas (>=3.0.1,<4.0.0)",
-    "matplotlib (>=3.10.8,<4.0.0)"
+    "numpy>=2.4.2,<3.0.0",
+    "pandas>=3.0.1,<4.0.0",
+    "matplotlib>=3.10.8,<4.0.0",
 ]
 
-[build-system]
-requires = ["poetry-core>=2.0.0,<3.0.0"]
-build-backend = "poetry.core.masonry.api"
+[tool.uv]
+package = false
