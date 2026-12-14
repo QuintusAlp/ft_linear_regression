@@ -98,7 +98,7 @@ Run the commands below from the repository root.
 ### Training the Model
 
 ```bash
-PYTHONPATH=src uv run python -m trainning
+uv run src/train.py
 ```
 
 This will:
@@ -109,13 +109,13 @@ This will:
 ### Making Predictions
 
 ```bash
-PYTHONPATH=src uv run python -m prediction
+uv run src/predict.py
 ```
 
 ### Visualizing the Model
 
 ```bash
-PYTHONPATH=src uv run python -m graph
+uv run src/graph.py
 ```
 
 ## Project Structure
@@ -123,10 +123,9 @@ PYTHONPATH=src uv run python -m graph
 ```
 .
 ├── src/
-│   ├── trainning/      # Training module
-│   ├── prediction/     # Prediction module
-│   ├── graph/          # Visualization module
-│   └── __init__.py
+│   ├── train.py        # Trains the model and saves theta.json
+│   ├── predict.py      # Predicts a price from a mileage
+│   └── graph.py        # Plots the data and the regression line
 ├── data/               # Training datasets
 ├── theta.json          # Saved model parameters
 ├── pyproject.toml      # Project configuration
