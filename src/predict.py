@@ -1,4 +1,6 @@
 import json
+import math
+import sys
 from pathlib import Path
 
 
@@ -11,11 +13,13 @@ def load_theta_parameters(file_path):
             raise FileNotFoundError
         with open(file_path, 'r') as f:
             params = json.load(f)
-            return params["theta0"], params["theta1"]
+            theta0, theta1 = float(params["theta0"]), float(params["theta1"])
+            print("Model loaded successfully!")
+            return theta0, theta1
     except FileNotFoundError:
         print("Error: theta.json not found. Please run the training program first.")
         return 0, 0
-    except (KeyError, json.JSONDecodeError):
+    except (KeyError, TypeError, ValueError):
         print("Error: Invalid theta.json file format.")
         return 0, 0
 
@@ -28,21 +32,26 @@ def get_mileage_input():
     while True:
         try:
             mileage = float(input("Enter the mileage: "))
+            if not math.isfinite(mileage):
+                print("Invalid input. Please enter a finite number.")
+                continue
             if mileage < 0:
                 print("Mileage cannot be negative. Please enter a positive value.")
                 continue
             return mileage
         except ValueError:
             print("Invalid input. Please enter a valid number.")
+        except (EOFError, KeyboardInterrupt):
+            print("\nNo mileage given. Exiting.")
+            sys.exit(1)
 
 def main():
-    print("=== Car Price Prediction ===\\n")
+    print("=== Car Price Prediction ===\n")
     
     # Load trained model parameters
     theta0, theta1 = load_theta_parameters('theta.json')
     
-    print("Model loaded successfully!")
-    print(f"Linear regression equation: price = {theta0:.2f} + {theta1:.6f} * mileage\\n")
+    print(f"Linear regression equation: price = {theta0:.2f} + {theta1:.6f} * mileage\n")
     
     # Get mileage input and predict price
     mileage = get_mileage_input()

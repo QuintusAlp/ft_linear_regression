@@ -1,8 +1,7 @@
-import numpy as np
-import matplotlib.pyplot as plt
 import pandas as pd
 import math
 import json
+import sys
 
 
 class Trainning():
@@ -41,7 +40,7 @@ class Trainning():
 
     def gradient_descent(self, X, Y):
 
-        lr = 0.001
+        lr = 0.01
         theta0 = 0
         theta1 = 0
         m = len(X)
@@ -61,7 +60,25 @@ class Trainning():
         return theta0, theta1
 
 
+def check_data(data_path):
+    """Exit with a clear message if the dataset cannot be used for training"""
+    try:
+        data = pd.read_csv(data_path)
+    except FileNotFoundError:
+        sys.exit(f"Error: {data_path} not found.")
+    except (pd.errors.EmptyDataError, pd.errors.ParserError, UnicodeDecodeError):
+        sys.exit(f"Error: {data_path} is empty or not a valid CSV file.")
+    if 'km' not in data.columns or 'price' not in data.columns:
+        sys.exit(f"Error: {data_path} must have 'km' and 'price' columns.")
+    for col in ('km', 'price'):
+        if not pd.api.types.is_numeric_dtype(data[col]) or data[col].isna().any():
+            sys.exit(f"Error: column '{col}' must contain only numbers.")
+    if len(data) < 2 or data['km'].std() == 0 or data['price'].std() == 0:
+        sys.exit("Error: need at least 2 rows with different km and price values.")
+
+
 def main():
+    check_data("./data/data.csv")
     t = Trainning("./data/data.csv")
     t.create_json()
     print("theta0: ", t.theta0, "theta1: ", t.theta1)
