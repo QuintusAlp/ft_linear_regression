@@ -1,151 +1,93 @@
-# Linear Regression
+# ft_linear_regression
 
-A Python implementation of linear regression using gradient descent to predict car prices based on mileage (km). This project demonstrates the fundamental concepts of machine learning by training a model to find the optimal parameters that minimize prediction errors.
+Predict the price of a car from its mileage with a linear function trained by gradient descent. No ML library: the model is written from scratch.
 
-## Project Overview
+![Car prices against mileage, with the trained regression line](assets/graph.png)
 
-This project trains a linear regression model on a dataset containing car mileage and prices, then uses the trained model to make predictions. The implementation includes:
-- **Data standardization** to normalize features
-- **Gradient descent optimization** to find optimal parameters
-- **Model serialization** to save trained parameters
-- **Price prediction** for new car mileage values
+## Quick start
 
-## Mathematical Foundations of Linear Regression
+This project uses [uv](https://docs.astral.sh/uv/). Run every command from the repository root.
 
-Linear regression aims to find the best-fit line through a dataset by determining parameters that minimize the error between predicted and actual values.
+```bash
+uv sync                    # install dependencies
+uv run src/train.py        # train the model, writes theta.json
+uv run src/predict.py      # ask for a mileage, print the estimated price
+uv run src/graph.py        # plot the data and the regression line
+```
 
-### 1. **Hypothesis Function**
+Before training, `theta.json` does not exist, so `predict.py` uses θ₀ = θ₁ = 0 and predicts a price of 0.
 
-The linear regression model predicts values using:
+Example:
 
-$$h_\theta(x) = \theta_0 + \theta_1 \cdot x$$
+```
+$ uv run src/predict.py
+=== Car Price Prediction ===
 
-Where:
-- $h_\theta(x)$ is the predicted value
-- $\theta_0$ is the intercept (bias term)
-- $\theta_1$ is the slope (weight)
-- $x$ is the input feature
+Model loaded successfully!
+Linear regression equation: price = 8499.60 + -0.021449 * mileage
 
-**Explanation:** This is a simple linear equation where $\theta_0$ and $\theta_1$ are parameters we need to learn from the data.
+Enter the mileage: 50000
+Predicted price for 50,000 km: 7,427.15
+```
 
-### 2. **Cost Function (Mean Squared Error)**
+## How it works
 
-To measure how well our model fits the data, we use the cost function:
+### Hypothesis
 
-$$J(\theta_0, \theta_1) = \frac{1}{2m} \sum_{i=1}^{m} (h_\theta(x^{(i)}) - y^{(i)})^2$$
+$$\text{estimatePrice}(\text{mileage}) = \theta_0 + \theta_1 \cdot \text{mileage}$$
 
-Where:
-- $m$ is the number of training examples
-- $x^{(i)}$ is the $i$-th input feature
-- $y^{(i)}$ is the $i$-th actual output
-- $(h_\theta(x^{(i)}) - y^{(i)})$ is the error/residual for each sample
+### Gradient descent
 
-**Explanation:** The cost function calculates the average squared difference between our predictions and the actual values. Lower cost means better predictions.
+At each step, both parameters are updated at the same time from the current error over the $m$ cars in the dataset:
 
-### 3. **Gradient Descent - Parameter Updates**
+$$\text{tmp}\theta_0 = \alpha \cdot \frac{1}{m} \sum_{i=0}^{m-1} \left(\text{estimatePrice}(\text{mileage}_i) - \text{price}_i\right)$$
 
-Gradient descent iteratively updates the parameters to minimize the cost function:
+$$\text{tmp}\theta_1 = \alpha \cdot \frac{1}{m} \sum_{i=0}^{m-1} \left(\text{estimatePrice}(\text{mileage}_i) - \text{price}_i\right) \cdot \text{mileage}_i$$
 
-$$\theta_0 := \theta_0 - \alpha \cdot \frac{\partial J}{\partial \theta_0}$$
+$$\theta_0 \leftarrow \theta_0 - \text{tmp}\theta_0 \qquad \theta_1 \leftarrow \theta_1 - \text{tmp}\theta_1$$
 
-$$\theta_1 := \theta_1 - \alpha \cdot \frac{\partial J}{\partial \theta_1}$$
+These are the partial derivatives of the mean squared error, so each step moves the line in the direction that reduces the error the most.
 
-Where:
-- $\alpha$ (alpha) is the learning rate
-- $\frac{\partial J}{\partial \theta_0}$ and $\frac{\partial J}{\partial \theta_1}$ are the partial derivatives (gradients)
+### Standardization
 
-The gradients are computed as:
-
-$$\frac{\partial J}{\partial \theta_0} = \frac{1}{m} \sum_{i=1}^{m} (h_\theta(x^{(i)}) - y^{(i)})$$
-
-$$\frac{\partial J}{\partial \theta_1} = \frac{1}{m} \sum_{i=1}^{m} (h_\theta(x^{(i)}) - y^{(i)}) \cdot x^{(i)}$$
-
-**Explanation:** These equations compute the direction and magnitude of parameter adjustments. We move in the direction opposite to the gradient to minimize error. The learning rate $\alpha$ controls step size—too large causes divergence, too small causes slow convergence.
-
-### 4. **Standardization (Feature Normalization)**
-
-Before training, features are standardized to improve gradient descent performance:
+Mileages are around 100,000 while prices are around 6,000, so raw gradients have very different scales and gradient descent would need a tiny learning rate. Training therefore runs on standardized data:
 
 $$z = \frac{x - \mu}{\sigma}$$
 
-Where:
-- $x$ is the original value
-- $\mu$ (mu) is the mean of the feature
-- $\sigma$ (sigma) is the standard deviation
+The trained parameters are then converted back to the original scale, so `predict.py` works directly on kilometers and prices:
 
-**Explanation:** Standardization scales features to have mean 0 and standard deviation 1, making gradient descent converge faster and more reliably.
+$$\theta_1 = \frac{\sigma_y}{\sigma_x} \cdot \theta_1^{(z)} \qquad \theta_0 = \mu_y + \sigma_y \cdot \theta_0^{(z)} - \theta_1 \cdot \mu_x$$
 
-### 5. **Parameter Denormalization**
+### Settings and result
 
-After training on standardized data, parameters are converted back to the original scale:
+| Setting | Value |
+|---|---|
+| Learning rate α | 0.01 |
+| Iterations | 5000 |
+| Result | θ₀ ≈ 8499.60, θ₁ ≈ -0.021449 |
 
-$$\theta_1^{\text{final}} = \frac{\sigma_y}{\sigma_x} \cdot \theta_1^{\text{standardized}}$$
+The result matches the exact least-squares solution.
 
-$$\theta_0^{\text{final}} = \mu_y + \sigma_y \cdot \theta_0^{\text{standardized}} - \theta_1^{\text{final}} \cdot \mu_x$$
+## Error handling
 
-**Explanation:** This conversion allows the model to make predictions on unnormalized input data, returning results in the original scale (e.g., actual prices in currency).
+- **predict.py**: rejects text, negative numbers, `nan` and `inf`; exits cleanly on Ctrl-D or Ctrl-C; reports a missing or invalid `theta.json`.
+- **train.py**: reports a missing, empty or unreadable CSV, missing `km`/`price` columns, non-numeric values, and datasets with fewer than 2 distinct rows.
 
-## Usage
-
-This project uses [uv](https://docs.astral.sh/uv/). Install the dependencies with:
-
-```bash
-uv sync
-```
-
-Run the commands below from the repository root.
-
-### Training the Model
-
-```bash
-uv run src/train.py
-```
-
-This will:
-1. Load training data from `data/data.csv`
-2. Train the model using gradient descent
-3. Save parameters to `theta.json`
-
-### Making Predictions
-
-```bash
-uv run src/predict.py
-```
-
-### Visualizing the Model
-
-```bash
-uv run src/graph.py
-```
-
-## Project Structure
+## Project structure
 
 ```
 .
 ├── src/
-│   ├── train.py        # Trains the model and saves theta.json
-│   ├── predict.py      # Predicts a price from a mileage
-│   └── graph.py        # Plots the data and the regression line
-├── data/               # Training datasets
-├── theta.json          # Saved model parameters
-├── pyproject.toml      # Project configuration
-├── uv.lock             # Locked dependency versions
-└── README.md           # This file
+│   ├── train.py      # trains the model and writes theta.json
+│   ├── predict.py    # predicts a price from a mileage
+│   └── graph.py      # plots the data and the regression line
+├── data/data.csv     # training dataset (km, price)
+├── assets/graph.png  # plot shown above
+├── pyproject.toml
+└── uv.lock
 ```
 
-## Dependencies
-
-- **numpy** (≥2.4.2): Numerical computations
-- **pandas** (≥3.0.1): Data manipulation and analysis
-- **matplotlib** (≥3.10.8): Data visualization
-
-## Implementation Details
-
-The implementation uses:
-- **Learning rate (α)**: 0.001
-- **Iterations**: 5000
-- **Optimization**: Batch gradient descent (all samples used per iteration)
-- **Data scaling**: Standard scaling to mean 0, standard deviation 1
+`theta.json` is generated by training and is not tracked by git.
 
 ## Author
 
